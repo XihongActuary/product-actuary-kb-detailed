@@ -6,33 +6,9 @@
 <title>客户投保问答 · 保险大白话 · 保险产品精算AI助手</title>
 <meta name="description" content="给爸爸妈妈、小两口、一家老小看的保险大白话：六个生活场景点开就看、十二个保险黑话一键翻译成人话、六道题测测你是不是保险明白人。没有术语，只有大实话。">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html" class="active">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -54,7 +30,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">🏠 一 · 这是不是你家？点开看看</h2>
+    <h2 class="section-title" id="sec-1">🏠 一 · 这是不是你家？点开看看</h2>
     <div class="scene-grid" id="scene-grid">
 
       <div class="scene" id="sc0" onclick="sceneToggle('sc0')">
@@ -157,7 +133,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">🔤 二 · 人话翻译机：保险「黑话」一点就懂</h2>
+    <h2 class="section-title" id="sec-2">🔤 二 · 人话翻译机：保险「黑话」一点就懂</h2>
     <div class="card">
       <p class="lede" style="margin-bottom:12px">条款看不懂？多半是卡在这几个词上。<b>点一下词，马上变成人话。</b></p>
       <div class="term-grid" id="term-grid"></div>
@@ -170,12 +146,12 @@
   </section>
 
   <section>
-    <h2 class="section-title">🎯 三 · 大白话小测验：6道题试试手</h2>
+    <h2 class="section-title" id="sec-3">🎯 三 · 大白话小测验：6道题试试手</h2>
     <div class="quiz-box" id="quiz-box"></div>
   </section>
 
   <section>
-    <h2 class="section-title">🚩 四 · 记住这三句话，骗子绕道走</h2>
+    <h2 class="section-title" id="sec-4">🚩 四 · 记住这三句话，骗子绕道走</h2>
     <div class="pit-grid">
       <div class="pit-card">
         <div class="pit-say">「这个跟存款一样，稳赚不赔。」</div>
@@ -193,7 +169,7 @@
   </section>
 
 <section id="manual">
-  <h2 class="section-title">📖 五 · 保险知识手册 · 完整问答</h2>
+  <h2 class="section-title" id="sec-5">📖 五 · 保险知识手册 · 完整问答</h2>
   <p class="lede">本区块为《人身保险产品基础知识问答手册》（保监寿险〔2008〕1640号）全文大白话版，共 9 大类、约 56 条一问一答。答案以手册原文为准，仅对过时监管点加「口径更新」标注并链接现行专页。</p>
   <div class="man-search">
     <input id="manSearch" type="text" placeholder="搜关键词，如：现金价值 / 犹豫期 / 如实告知 / 分红…">
