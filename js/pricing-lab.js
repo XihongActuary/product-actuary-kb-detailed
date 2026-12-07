@@ -499,10 +499,11 @@ function plSolve(cfg) {
     // 初始解近零（< 0.01%×保额）：全部责任与累计已交保费成比例，定价方程齐次退化
     return { error: PL_DEGEN_MSG };
   }
+  var maxIter = (cfg && cfg.maxIter != null && cfg.maxIter >= 1) ? cfg.maxIter : 3000;
   var omega = 0.85, prevDiff = Infinity, iter = 0, resid = 0;
   var GPp1 = 0, GPp2 = 0, CV1 = [], CV2 = [];
 
-  for (iter = 0; iter < 3000; iter++) {
+  for (iter = 0; iter < maxIter; iter++) {
     var S1 = benSuf(c1, GP, CV), S2 = benSuf(c2, GP, CV), SP = benSuf(cP, GP, CV);
     // GPCV：分母直接用 premDen（不扣减kgp），分子代入当前 GP → DD₁/DB₁ = 0.75·SA + 0.25·GP
     GPp1 = S1[0] / den1; GPp2 = S2[0] / den2;
@@ -543,7 +544,7 @@ function plSolve(cfg) {
       break;
     }
   }
-  if (iter >= 3000) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
+  if (iter >= maxIter) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
 
   // ---- 终检：收敛后 GP 仍近零（< 0.01%×保额）同样视为齐次退化 ----
   if (!isFinite(GP) || GP < 1e-4 * SA) {
@@ -761,10 +762,11 @@ function plSolveEndow(cfg) {
   if (!isFinite(GP) || GP0 < 1e-4 * SA) {
     return { error: PL_DEGEN_MSG_E };
   }
+  var maxIter = (cfg && cfg.maxIter != null && cfg.maxIter >= 1) ? cfg.maxIter : 3000;
   var omega = 0.85, prevDiff = Infinity, iter = 0, resid = 0;
   var GPp1 = 0, GPp2 = 0, CV1 = [], CV2 = [];
 
-  for (iter = 0; iter < 3000; iter++) {
+  for (iter = 0; iter < maxIter; iter++) {
     var S1 = benSuf(c1, GP, CV), S2 = benSuf(c2, GP, CV), SP = benSuf(cP, GP, CV);
     GPp1 = S1[0] / den1; GPp2 = S2[0] / den2;
 
@@ -803,7 +805,7 @@ function plSolveEndow(cfg) {
       break;
     }
   }
-  if (iter >= 3000) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
+  if (iter >= maxIter) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
   if (!isFinite(GP) || GP < 1e-4 * SA) { return { error: PL_DEGEN_MSG_E }; }
 
   // ---- 修正法准备金（评估基础 cE） ----
@@ -986,9 +988,10 @@ function plSolvePlainEndow(cfg) {
   var GP = GP0 || SA * 0.5;
   if (!isFinite(GP) || GP0 < 1e-4 * SA) return { error: PL_DEGEN_MSG_E3 };
 
+  var maxIter = (cfg && cfg.maxIter != null && cfg.maxIter >= 1) ? cfg.maxIter : 3000;
   var omega = 0.85, prevDiff = Infinity, iter = 0, resid = 0;
   var GPcv = 0, PVRn = [], CVn = [];
-  for (iter = 0; iter < 3000; iter++) {
+  for (iter = 0; iter < maxIter; iter++) {
     var SV = benSuf(cV, GP, CV);
     GPcv = SV[0] / denCV;                                  // 现价基础毛保费（分子代入定价 GP）
     var NPS = new Array(T + 2); NPS[h] = 0;                // 现价净保费后缀和
@@ -1031,7 +1034,7 @@ function plSolvePlainEndow(cfg) {
       break;
     }
   }
-  if (iter >= 3000) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
+  if (iter >= maxIter) return { error: '无解（迭代未收敛，残差 ' + resid.toExponential(2) + '）' };
   if (!isFinite(GP) || GP < 1e-4 * SA) return { error: PL_DEGEN_MSG_E3 };
 
   // ---- 法定未到期责任准备金（一年期完全修正法 FPT，报告§4.3）----
@@ -1683,11 +1686,13 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       for (var t = 1; t <= h; t++) { eP.push(epv2[Math.min(t, ns) - 1]); eCV.push(ecv2[Math.min(t, ns) - 1]); }
     }
+    var maxIter = Math.round(f('pl_maxiter'));
+    if (!isFinite(maxIter) || maxIter < 1) maxIter = 3000;   // 迭代上限（默认 3000 轮，用户可调）
     var cfg = {
       x: x, gender: gender,
       h: h, SA: f('pl_sa'), table: selTable.value, tblVer: document.getElementById('pl_tblver').value, factor: f('pl_factor') / 100,
       i: f('pl_i') / 100, iCV1: f('pl_icv1') / 100, iCV2: f('pl_icv2') / 100,
-      eP: eP, eCV: eCV
+      eP: eP, eCV: eCV, maxIter: maxIter
     };
     if (isCI) {
       // 通用化：保险期间支持「保至X岁」（存满期年龄）与「保N年」（存 'dN'）双模式
