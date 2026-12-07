@@ -6,49 +6,93 @@
 <title>定价实验室 · 年金／两全（分红型＋普通型）／重大疾病保险公式法定价 · 西红精算</title>
 <meta name="description" content="基于年金保险、两全保险（分红型／普通型）与重大疾病保险产品精算报告的公式法定价：选择产品形态自动匹配生命表2025（疾病保险另含重疾表2020 CI4＋K2 双减因），配置保险责任与给付参数，逐保单年度完整展示定价中间变量、现金价值、法定准备金与红利/利益演示。">
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* 定价实验室 · 一屏紧凑布局（仅本页，不影响全站） */
+.container { max-width: min(1560px, calc(100vw - 300px)); }
+section { margin-bottom: 10px !important; }
+h2.section-title { font-size: 15px !important; margin: 6px 0 4px !important; padding-left: 8px; padding-bottom: 0; }
+h3 { font-size: 13px !important; margin: 2px 0 !important; }
+.calc-hub { gap: 8px !important; margin: 6px 0 !important; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important; }
+/* 第一区块（产品形态）：前 3 卡窄 + 发生率表拉宽（用 id 定位，不污染结果区 .calc-hub-4） */
+#pl_form_hub { grid-template-columns: 0.8fr 0.8fr 0.8fr 1.8fr !important; }
+/* 结果区 KPI 卡：4 列（数字一行放下） */
+.calc-hub-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.calc-hub-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+/* 责任区：横向 4 项一行，拉宽责任模块让保险责任名称完整显示 */
+.pl-ben-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+/* 发生率表卡片：内部控件一行放下、不换行，减少占位 */
+#pl_tbl_card .calc-row { flex-wrap: nowrap !important; }
+#pl_tbl_card select { flex: 0 0 auto !important; max-width: none !important; }
+#pl_tbl_card input { width: 56px !important; }
+/* 责任定义：默认限制 1 行、超出省略（…），点击「展开」显示完整 */
+.pl-ben.folded .pl-def-body { max-height: 1.7em; overflow: hidden; }
+.pl-def-toggle { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--tomato); background: none; border: none; cursor: pointer; padding: 1px 6px; white-space: nowrap; flex: 0 0 auto; }
+.pl-def-toggle:hover { text-decoration: underline; }
+.pl-def-body { margin-top: 2px; }
+/* 责任块标题行：保险责任名称允许换行完整显示（不省略），▸ 展开 按钮右上角固定 */
+.pl-ben h4 { flex-wrap: wrap !important; align-items: flex-start; }
+.pl-ben .pl-ben-name { flex: 0 1 auto; min-width: 0; white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
+.pl-ben .pl-ben-tag { flex: 0 0 auto; white-space: nowrap; }
+.pl-ben .calc-row select { width: auto !important; flex: 1 1 auto !important; min-width: 0 !important; }
+/* 定价基础：前 3 张卡窄、预定附加费用率宽；费用率表标签/表头不换行 */
+.calc-hub-pricing { grid-template-columns: 0.85fr 0.6fr 1.15fr 1.9fr !important; }
+.calc-hub-pricing .calc-row { flex-wrap: nowrap !important; }
+.pl-mini th, .pl-mini td:first-child { white-space: nowrap; }
+/* 红利演示参数卡：内容一行不换行 */
+#pl_div_card .calc-row { flex-wrap: nowrap !important; }
+/* 结果区 / 利益演示区卡片注释：单行省略 */
+#pl_result .calc-card .sub, #pl_ben_out .calc-card .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 「演示口径」/责任概览等说明：默认限 2 行、超出省略，配「▸ 展开/▴ 收起」按钮 */
+.pl-note-fold { max-height: 3.9em; overflow: hidden; }
+.pl-note-fold.open { max-height: none; }
+.pl-fold-btn { display: inline-block; margin: 2px 0 0; padding: 1px 8px; font-size: 12px; font-weight: 600; color: #b53d2e; background: none; border: none; cursor: pointer; }
+.pl-fold-btn:hover { text-decoration: underline; }
+/* 结果区 / 利益演示区 KPI 数字：不换行；主卡（GP/每万保额）大号、次卡（净保费/GP′/红利）小号 */
+#pl_result .pl-big, #pl_ben_out .pl-big { white-space: nowrap !important; font-size: 14px !important; line-height: 1.4; }
+#pl_result .pl-big-main, #pl_ben_out .pl-big-main { font-size: 20px !important; line-height: 1.2; }
+/* 结果摘要条：一句话结论 + 关键数字（投保画像 + 年交/趸交保费 + 对应保额 + 总保费） */
+.pl-summary { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fdfbf7; border-left: 4px solid #b53d2e; border-radius: 8px; padding: 10px 14px; margin: 2px 0 10px; font-size: 13.5px; color: var(--ink); }
+.pl-summary-tag { font-weight: 700; color: #b53d2e; letter-spacing: 1px; }
+.pl-summary-item b { color: var(--ink); font-weight: 700; }
+.pl-summary-num { color: #b53d2e; font-variant-numeric: tabular-nums; }
+.pl-summary-sep { color: #c9c1b3; }
+/* 主参数卡：左侧朱砂色条（区别于从参数卡） */
+.calc-card.pl-pri { border-left: 3px solid #b53d2e; }
+/* 「自动匹配」徽章 */
+.pl-auto-tag { display: inline-block; margin-left: 4px; padding: 1px 7px; font-size: 11px; font-weight: 600; color: #2f6b5a; background: rgba(47,107,90,.12); border-radius: 10px; letter-spacing: .03em; vertical-align: middle; }
+/* 数字输入右对齐（专业表单习惯） */
+.calc-row input[type="number"], .pl-ben input[type="number"], .pl-mini input[type="number"] { text-align: right; }
+/* 明细表斑马纹 + 关键年度高亮（回本/满期/责任触发行） */
+.pl-table tbody tr:nth-child(even) td { background: #faf7ef; }
+.pl-table tbody tr.pl-hl td { background: #fff8e6; }
+/* 输入框 / 选项框：暖白米底色 + 墨色（黑）文字，保证清晰可读 */
+.calc-row input, .calc-row select, .pl-ben input[type="number"], .pl-ben select, .pl-mini input, .pl-ben-opt input, .pl-ben-opt select { background: #faf7ef; color: #2b2b2b; }
+.calc-row input::placeholder, .pl-mini input::placeholder { color: #a89e8b; }
+.calc-card { padding: 8px 10px !important; }
+.calc-card h3 { font-size: 13px !important; margin-bottom: 2px !important; }
+.calc-row { margin: 3px 0 !important; gap: 5px !important; }
+.calc-row label { flex: 0 0 auto; font-size: 12.5px !important; }
+.calc-row input { flex: 0 0 auto; padding: 4px 6px !important; font-size: 12.5px !important; }
+.calc-row select, .pl-ben select { max-width: 100% !important; font-size: 12.5px !important; padding: 4px 6px; }
+.calc-btn { margin-top: 4px !important; padding: 6px 12px !important; font-size: 12.5px !important; }
+.pl-ben { padding: 8px 10px !important; margin: 5px 0 !important; }
+.pl-ben h4 { font-size: 13px !important; margin: 0 0 4px !important; }
+.pl-ben input[type="number"] { max-width: 100% !important; padding: 3px 5px !important; }
+.pl-ben-opt { margin-top: 2px !important; }
+.note { margin: 6px 0 !important; padding: 6px 10px !important; }
+.sub { margin: 4px 0 !important; }
+@media (max-width: 900px) { .pl-ben-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+</style>
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html" class="active">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
-
 <div class="container">
 
-  <div class="hero">
-    <h1>定价实验室</h1>
-    <p><b>年金保险、两全保险（分红型／普通型）、重大疾病保险</b>——产品精算报告口径的公式法定价全流程工作台。</p>
-    <p>产品形态 → 自动发生率表 → 保险责任参数 → 毛保费求解；逐保单年度展开换算函数、年度给付、现金价值、法定准备金（分红型另含红利利益演示）。</p>
-    <p>定价完成后，可按<b>管理层／销售／客户／精算</b>四种视角一键透视并单页导出。</p>
-  </div>
-
-  <div class="src-cite">各参数口径与注释已统一移至第七区块「公式与口径说明」开头之「参数口径与注释」表格，页面内不再散落说明文字。</div>
-
   <section>
-    <h2 class="section-title">一、产品形态与发生率自动匹配</h2>
-    <div class="calc-hub calc-hub-4">
-      <div class="calc-card">
+    <h2 class="section-title" id="sec-1">一、产品形态与发生率自动匹配</h2>
+    <div class="calc-hub" id="pl_form_hub">
+      <div class="calc-card pl-pri">
         <h3>产品类型</h3>
         <div class="calc-row">
           <select id="pl_type">
@@ -64,7 +108,7 @@
           </select>
         </div>
       </div>
-      <div class="calc-card">
+      <div class="calc-card pl-pri">
         <h3>保险期间</h3>
         <div class="calc-row">
           <select id="pl_term_mode">
@@ -76,7 +120,7 @@
         </div>
         <input type="hidden" id="pl_term" value="105">
       </div>
-      <div class="calc-card">
+      <div class="calc-card pl-pri">
         <h3>交费期间 h</h3>
         <div class="calc-row">
           <select id="pl_h_mode">
@@ -88,8 +132,8 @@
         </div>
         <input type="hidden" id="pl_h" value="5">
       </div>
-      <div class="calc-card">
-        <h3>发生率表（自动选择）</h3>
+      <div class="calc-card" id="pl_tbl_card">
+        <h3>发生率表（自动选择）<span class="pl-auto-tag">自动匹配</span></h3>
         <div class="calc-row">
           <select id="pl_tblver">
             <option value="2025" selected>生命表2025</option>
@@ -125,27 +169,21 @@
         </div>
       </div>
     </div>
-    <div class="pl-howto">
-      <b>如何使用</b>：先选「产品类型」，工具自动匹配发生率表（<span class="pl-pill">金规〔2025〕21号</span>主要责任选表）与初始参数；再调「保险期间 / 交费期间 h」决定保单年度；「发生率表」可手动切换表版本 / 表号与系数（报告口径已自动带出，手工切换会覆盖）。重大疾病保险另开 CI 行：重疾表与 K2 表按官方原表，疾病保险启用时自动展开。
-    </div>
   </section>
 
   <section>
-    <h2 class="section-title">二、保险责任与给付参数</h2>
-    <div class="pl-howto"><b>如何使用</b>：先选「产品类型」，下方仅显示该类型<b>可用的保险责任</b>（不支持的责任自动隐藏）；勾选即启用、可调参，取消勾选即从定价中剔除该项给付。</div>
+    <h2 class="section-title" id="sec-2">二、保险责任与给付参数</h2>
     <div class="calc-hub calc-hub-2 pl-ben-grid">
-      <div class="calc-card" style="grid-column: 1 / -1">
+      <div class="calc-card pl-pri">
         <h3>基本保险金额 BSA（元）</h3>
         <div class="calc-row">
           <input type="number" id="pl_sa" value="10000" step="1000" min="1000">
-          <span style="font-size:13px">定额给付责任的给付基数</span>
         </div>
       </div>
 
       <div class="pl-ben" id="pl_box_care" data-bene="care">
         <h4><input type="checkbox" id="pl_on_care" checked> <span class="pl-ben-name">关爱保险金</span> <span class="pl-ben-tag">年金</span></h4>
         <div class="calc-row" style="margin:8px 0 6px 0">
-          <span style="font-size:13px;color:var(--ink-soft)">选项</span>
           <select id="pl_care_opt" style="width:300px">
             <option value="opt1">选项一（到达年龄触发 → 累计保费比例）</option>
             <option value="opt2">选项二（保单年度触发 → 基本保额比例）</option>
@@ -162,7 +200,6 @@
       <div class="pl-ben" id="pl_box_ann" data-bene="ann">
         <h4><input type="checkbox" id="pl_on_ann" checked> <span class="pl-ben-name">生存年金</span> <span class="pl-ben-tag">年金</span></h4>
         <div class="calc-row" style="margin:8px 0 6px 0">
-          <span style="font-size:13px;color:var(--ink-soft)">选项</span>
           <select id="pl_ann_opt" style="width:330px">
             <option value="opt1">选项一（自第N年起分段给付，前M笔一笔基础/之后另一基础）</option>
             <option value="opt2">选项二（自第N年起每年按固定基础×固定比例给付）</option>
@@ -209,7 +246,6 @@
       <div class="pl-ben" id="pl_box_death" data-bene="death">
         <h4><input type="checkbox" id="pl_on_death" checked> <span class="pl-ben-name">身故保险金</span> <span class="pl-ben-tag">年金</span></h4>
         <div class="calc-row" style="margin:8px 0 6px 0">
-          <span style="font-size:13px;color:var(--ink-soft)">选项</span>
           <select id="pl_death_opt" style="width:300px">
             <option value="opt1">选项一（前N保单年度（不含）分段给付）</option>
             <option value="opt2">选项二（max（累计保费，现金价值））</option>
@@ -258,9 +294,9 @@
   </section>
 
   <section>
-    <h2 class="section-title">三、定价基础与计算</h2>
-    <div class="calc-hub">
-      <div class="calc-card">
+    <h2 class="section-title" id="sec-3">三、定价基础与计算</h2>
+    <div class="calc-hub calc-hub-pricing">
+      <div class="calc-card pl-pri">
         <h3>投保年龄 / 性别</h3>
         <div class="calc-row">
           <input type="number" id="pl_x" value="40" step="1" min="0" max="80" style="width:70px">
@@ -271,7 +307,7 @@
           </select>
         </div>
       </div>
-      <div class="calc-card">
+      <div class="calc-card pl-pri">
         <h3>预定利息率 i</h3>
         <div class="calc-row">
           <input type="number" id="pl_i" value="2.0" step="0.05" min="0.1" max="2.0" style="width:70px">
@@ -290,7 +326,7 @@
         </div>
       </div>
       <div class="calc-card">
-        <h3>预定附加费用率（单位 %）</h3>
+        <h3>预定附加费用率<span class="pl-auto-tag">自动带出</span></h3>
         <div id="pl_exp"></div>
       </div>
       <div class="calc-card" id="pl_div_card" style="display:none;grid-column: 1 / -1">
@@ -322,58 +358,47 @@
         <button class="calc-btn" id="pl_batch" style="margin-top:0;background:#2f6b5a;padding:8px 16px">连续计算 · 导出结果页</button>
       </span>
     </div>
-    <div id="pl_batch_note" class="sub" style="margin-top:8px;font-size:13px;color:var(--ink-soft)">「连续计算」按上方<b>同一套定价参数</b>，逐投保年龄（含所选性别）批量求解毛保费，结果展开到<b>一张新的 HTML 结果页</b>：含毛保费 GP、净保费、α、β、现价基础毛保费 GP′，并附本次统一定价参数快照（产品形态与发生率／保险责任与给付参数／定价基础／预定附加费用率），便于复核与归档。</div>
-    <div class="sub" style="margin-top:6px;font-size:13px;color:var(--ink-soft)">本页的选择会自动记住：去《产品开发需求及评估报告》《产品上线和上市》再回来，填写的内容不变；需要清空重来时点「刷新 · 重置为默认」。</div>
+    <div id="pl_batch_note" class="sub" style="margin-top:6px;font-size:13px;color:var(--ink-soft)"></div>
   </section>
 
   <div id="pl_premium_zone">
   <section>
-    <h2 class="section-title">四、定价结果</h2>
+    <h2 class="section-title" id="sec-4">四、定价结果</h2>
     <div class="calc-hub">
-      <div class="calc-card" style="grid-column: 1 / -1">
-        <h3>展示范围与开关</h3>
-        <div class="calc-row">
-          <label><input type="checkbox" id="pl_res_full" style="width:auto"> <b>完整展开每保单年度</b>（默认抽样关键年度：第 1 年 + 每 5 年 + 满期当年）</label>
-        </div>
-        <div class="sub" id="pl_res_note">勾选后下方明细表按 T 个保单年度全部展开；取消勾选则按抽样关键年度列示，便于快速查阅。分红型另含完整红利利益演示表。</div>
+      <div class="calc-card" style="grid-column: 1 / -1; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <h3 style="margin:0; white-space:nowrap">展示范围与开关</h3>
+        <label style="flex:0 0 auto"><input type="checkbox" id="pl_res_full" style="width:auto"> <b>完整展开每保单年度</b>（默认抽样关键年度：第 1–5 年 + 每 5 年 + 满期当年）</label>
       </div>
     </div>
     <div id="pl_result">
-      <div class="note rule"><b>等待计算</b>：完成上方三步配置后点击「开始定价计算」，将输出毛保费汇总与逐保单年度全部中间变量（换算函数、给付、现金价值、法定准备金）；分红型另含红利利益演算汇总。</div>
     </div>
   </section>
 
   <section>
-    <h2 class="section-title">五、产品利益演示</h2>
+    <h2 class="section-title" id="sec-5">五、产品利益演示</h2>
     <div class="calc-hub">
-      <div class="calc-card" style="grid-column: 1 / -1">
-        <h3>演示范围与开关</h3>
-        <div class="calc-row">
-          <label><input type="checkbox" id="pl_ben_full" style="width:auto"> <b>完整展开每保单年度</b>（默认抽样关键年度）</label>
-        </div>
-        <div class="sub" id="pl_ben_note"></div>
+      <div class="calc-card" style="grid-column: 1 / -1; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <h3 style="margin:0; white-space:nowrap">演示范围与开关</h3>
+        <label style="flex:0 0 auto"><input type="checkbox" id="pl_ben_full" style="width:auto"> <b>完整展开每保单年度</b>（默认抽样关键年度）</label>
       </div>
     </div>
     <div id="pl_ben_out">
-      <div class="note rule"><b>等待计算</b>：先在第三区块完成定价，点击「开始定价计算」后此处自动生成产品说明书口径的利益演示表。</div>
     </div>
   </section>
 
   <section>
-    <h2 class="section-title">六、双视角透视 · 同一引擎、两种语言</h2>
-    <div class="sub" style="margin-bottom:6px;color:var(--ink-soft);font-size:13.5px">同一份定价结果，两种人问的是两套不同的问题——切换身份，页面语言随之切换：对内回答「参数选对了吗、弹性有多大」，对外回答「交多少、领多少、退保拿多少、保障多少」；右侧「定价方法和定价逻辑」则把引擎拆开给你看：几条利率链、怎么迭代、这一笔 GP 是怎么收敛出来的。三个页签均可<b>单页导出</b>（新标签页独立成页、可打印、可转发）。</div>
+    <h2 class="section-title" id="sec-6">六、双视角透视 · 同一引擎、两种语言</h2>
     <div class="pl-tabs" id="pl_view_tabs">
       <button class="pl-tab active" data-v="cust">客户与销售 · 一页纸利益亮点卡</button>
       <button class="pl-tab" data-v="act">精算研发 · 参数溯源与敏感性测试</button>
       <button class="pl-tab" data-v="logic">定价方法和定价逻辑</button>
     </div>
     <div id="pl_view_body">
-      <div class="note rule"><b>等待计算</b>：先在第三区块完成定价，点击「开始定价计算」后，此处将按当前结果生成三个页签的内容。</div>
     </div>
   </section>
 
   <section>
-    <h2 class="section-title">七、公式与口径说明</h2>
+    <h2 class="section-title" id="sec-7">七、公式与口径说明</h2>
 
     <div class="card" id="pl_param_notes" style="margin-bottom:18px">
       <p style="font-size:14.5px;margin:0 0 8px"><b>参数口径与注释</b>：本节集中列出第一、二、三区块各参数的取值依据与口径说明（原卡片下方的注释已统一合并至此，便于一处查阅）。</p>
