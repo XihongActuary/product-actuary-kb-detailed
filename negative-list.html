@@ -14,33 +14,9 @@
 .tbl .no-cell{white-space:nowrap;font-weight:700;color:var(--tomato)}
 .hidden-row{display:none}
 </style>
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html" class="active">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -51,7 +27,7 @@
   </div>
 
   <section>
-    <h2 class="section-title">检索 · 输入关键词即时过滤105条</h2>
+    <h2 class="section-title" id="sec-1">检索 · 输入关键词即时过滤105条</h2>
     <div class="card">
       <input class="nl-search" id="nlSearch" type="text" placeholder="输入关键词，如：现金价值 / 生命表 / 费用率 / 等待期 / 增额终身寿……">
       <div class="nl-count" id="nlCount">当前显示 105 / 105 条</div>
@@ -60,7 +36,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">清单沿革（版本意识很重要）</h2>
+    <h2 class="section-title" id="sec-2">清单沿革（版本意识很重要）</h2>
     <div class="card">
       <table class="tbl">
         <tr><th>版本</th><th>文号/口径</th><th>看点</th></tr>
@@ -74,7 +50,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">一 · 产品条款表述（第1—27条）</h2>
+    <h2 class="section-title" id="sec-3">一 · 产品条款表述（第1—27条）</h2>
     <div class="card">
       <table class="tbl" id="tblP1">
         <tr><th style="width:64px">条号</th><th>问题模式（原文要点）</th><th style="width:250px">精算自查抓手</th></tr>
@@ -110,7 +86,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二 · 产品责任设计（第28—50条）</h2>
+    <h2 class="section-title" id="sec-4">二 · 产品责任设计（第28—50条）</h2>
     <div class="card">
       <table class="tbl" id="tblP2">
         <tr><th style="width:64px">条号</th><th>问题模式（原文要点）</th><th style="width:250px">精算自查抓手</th></tr>
@@ -142,7 +118,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三 · 产品费率厘定及精算假设（第51—86条）<span class="badge b-red">精算主战场</span></h2>
+    <h2 class="section-title" id="sec-5">三 · 产品费率厘定及精算假设（第51—86条）<span class="badge b-red">精算主战场</span></h2>
     <div class="card">
       <p style="font-size:14.5px;margin-bottom:14px">36条中与精算直接相关的超过30条，按主题分组如下。这一部分是负面清单与精算规定、报行合一制度的交汇点——<b>每一条背后都对应一个可计算的检查项</b>。</p>
 
@@ -215,7 +191,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">四 · 产品报送管理（第87—105条）</h2>
+    <h2 class="section-title" id="sec-6">四 · 产品报送管理（第87—105条）</h2>
     <div class="card">
       <table class="tbl" id="tblP4">
         <tr><th style="width:64px">条号</th><th>问题模式（原文要点）</th><th style="width:250px">精算自查抓手</th></tr>
@@ -243,7 +219,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">怎么用：三步自查法</h2>
+    <h2 class="section-title" id="sec-7">怎么用：三步自查法</h2>
     <div class="card">
       <div class="flow-line">
         <span class="flow-node"><span class="fn">1</span>报备前用检索框逐条对照最新版105条</span>
