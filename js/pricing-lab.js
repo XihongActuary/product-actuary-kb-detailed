@@ -1358,6 +1358,41 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('pl_i').addEventListener('input', updateCVNote);
   document.getElementById('pl_x').addEventListener('input', updateCVNote);
 
+  // 责任定义折叠：默认折叠（h4 右侧「▸ 展开」按钮），设计时再展开完整定义
+  // 折叠范围 = h4 标题与「选项」.calc-row 之外的所有子元素（.pl-ben-opt + 直接定义 div）
+  // input 始终留在 DOM，plReadCfg 按 id 读取 value 不受折叠影响；幂等（data-pl-folded 防重复包裹）
+  function plInitDefFold() {
+    document.querySelectorAll('.pl-ben[data-bene]').forEach(function (box) {
+      if (box.getAttribute('data-pl-folded') === '1') return;
+      box.setAttribute('data-pl-folded', '1');
+      var move = [], kids = box.children;
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        if (el.tagName === 'H4') continue;
+        if (el.classList && el.classList.contains('calc-row')) continue;
+        move.push(el);
+      }
+      if (move.length === 0) return;
+      var body = document.createElement('div');
+      body.className = 'pl-def-body';
+      for (var j = 0; j < move.length; j++) body.appendChild(move[j]);
+      box.appendChild(body);
+      var h4 = box.querySelector('h4');
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'pl-def-toggle';
+      toggle.textContent = '▸ 展开';
+      toggle.setAttribute('aria-expanded', 'false');
+      if (h4) h4.appendChild(toggle);
+      box.classList.add('folded');
+      toggle.addEventListener('click', function () {
+        var folded = box.classList.toggle('folded');
+        toggle.textContent = folded ? '▸ 展开' : '▴ 收起';
+        toggle.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      });
+    });
+  }
+
   // 产品类型切换：定价参数重置 + 责任区/公式区/分红卡显隐
   function applyType() {
     var isEndow = plIsEndow(selType.value), isE2 = plIsE2(selType.value), isE3 = plIsE3(selType.value), isCI = plIsCI(selType.value);
@@ -1483,9 +1518,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (selHMode.value === 'age') {
       var raw = Math.round(parseFloat(hVal.value) || 0) - x;
       if (raw < 1) { hNoteEl.innerHTML = '<b style="color:#b53d2e">交至年龄需大于投保年龄（当前 x = ' + x + '）</b>'; return; }
-      hNoteEl.innerHTML = '当前交费期间 <b>pt = ' + hh + ' 年</b>（交至 ' + hVal.value + ' 周岁 − 投保年龄 ' + x + '）；附加费用率表随交费方式自动联动，交费方式无对应费用率表时按兜底表（第1年 5%、第2年及以后 2%）自动带出，单位 %，可修改。';
+      hNoteEl.innerHTML = '当前交费期间 <b>pt = ' + hh + ' 年</b>（交至 ' + hVal.value + ' 周岁 − 投保年龄 ' + x + '）；附加费用率表随交费方式自动联动，交费方式无对应费用率表时按兜底表（第1年 5%、第2年及以后 2%）自动带出。';
     } else {
-      hNoteEl.innerHTML = '当前交费期间 <b>pt = ' + hh + ' 年</b>（' + hh + ' 年交）；附加费用率表随交费方式自动联动，交费方式无对应费用率表时按兜底表（第1年 5%、第2年及以后 2%）自动带出，单位 %，可修改。';
+      hNoteEl.innerHTML = '当前交费期间 <b>pt = ' + hh + ' 年</b>（' + hh + ' 年交）；附加费用率表随交费方式自动联动，交费方式无对应费用率表时按兜底表（第1年 5%、第2年及以后 2%）自动带出。';
     }
   }
   function renderH() {
@@ -1520,13 +1555,13 @@ document.addEventListener('DOMContentLoaded', function () {
       // 疾病保险：按交费期间 h 自适应列数（≤6 列，第6年及以后合并；h<6 时只显示到第 h 年）
       var nci = Math.min(h, 6);
       var epc = PL_EXP_CI_PRICING, ecc = plExpCvCI(h);
-      html = '<table class="pl-mini"><tr><th>费用率档位（%）</th>';
+      html = '<table class="pl-mini"><tr><th>费用率（%）</th>';
       for (var k = 1; k <= nci; k++) html += '<th>' + ((k === 6 && h >= 6) ? '第6年及以后' : '第' + k + '年') + '</th>';
       html += '</tr><tr><td><b>定价费用率 e<sub>t</sub></b></td>';
       for (var k2 = 1; k2 <= nci; k2++) html += '<td><input type="number" step="0.01" min="0" max="90" id="pl_ep_' + k2 + '" value="' + plExpSlotVal(epc, k2, prev && prev.e) + '"></td>';
       html += '</tr><tr><td><b>现价费用率 e′<sub>t</sub></b></td>';
       for (var k3 = 1; k3 <= nci; k3++) html += '<td><input type="number" step="0.01" min="0" max="90" id="pl_ec_' + k3 + '" value="' + plExpSlotVal(ecc, k3, prev && prev.c) + '"></td>';
-      html += '</tr></table><div class="pl-mini-note">单位 <b>%</b>。定价费用率与现价费用率均按银保监办发〔2020〕7号健康保险档上限自动带出' + (h >= 6 ? '（交费期 ' + h + ' 年，按 6 列录入、第6年及以后合并）' : '（交费期 ' + h + ' 年，按 ' + nci + ' 列录入）') + '，可逐格修改。</div>';
+      html += '</tr></table>';
       expBox.innerHTML = html;
       return;
     }
@@ -1535,15 +1570,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var hasTab = !!tabs.eP[h] && !!tabs.eCV[h];
     var ep = hasTab ? tabs.eP[h] : PL_EXP_FALLBACK, ec = hasTab ? tabs.eCV[h] : PL_EXP_FALLBACK;
     var slots = Math.min(h, 6);
-    html = '<table class="pl-mini"><tr><th>费用率档位（%）</th>';
+    html = '<table class="pl-mini"><tr><th>费用率（%）</th>';
     for (var s = 1; s <= slots; s++) html += '<th>' + (s === 6 ? '第6年及以后' : '第' + s + '年') + '</th>';
     html += '</tr><tr><td><b>定价费用率 e<sub>t</sub></b></td>';
     for (var t2 = 1; t2 <= slots; t2++) html += '<td><input type="number" step="0.01" min="0" max="90" id="pl_ep_' + t2 + '" value="' + plExpSlotVal(ep, t2, prev && prev.e) + '"></td>';
     html += '</tr><tr><td><b>现价费用率 e′<sub>t</sub></b></td>';
     for (var t3 = 1; t3 <= slots; t3++) html += '<td><input type="number" step="0.01" min="0" max="90" id="pl_ec_' + t3 + '" value="' + plExpSlotVal(ec, t3, prev && prev.c) + '"></td>';
-    html += '</tr></table><div class="pl-mini-note">单位 <b>%</b>。' + (hasTab
-      ? '定价费用率与现价费用率均按对应监管上限带出（' + (isEndow ? (isE3 ? '银保监办发〔2020〕7号传统型两全档' : '原保监发〔2015〕93号分红型档') : '银保监办发〔2020〕7号普通型档') + '），可直接修改。'
-      : '当前交费期间 <b>pt=' + h + ' 无对应费用率表</b>，按兜底表自动带出：第1年 <b>5%</b>、第2年及以后 <b>2%</b>（槽位值展开至整个交费期）；可直接修改。') + '</div>';
+    html += '</tr></table>';
     expBox.innerHTML = html;
   }
   // 保险期间 / 交费期间双模式联动：切换模式时数值重置为该模式默认值；镜像写入隐藏域后触发既有联动
@@ -1580,6 +1613,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 初始化：触发保险责任区显隐 + 参数默认值重置，确保初始界面与默认产品类型（年金）匹配
   // 必须在所有 var 定义与监听器绑定完成后调用（renderH 等依赖 selHMode/hVal 等变量）
+  plInitDefFold();   // 责任定义折叠（先于 applyType，避免 applyBeneDefaults 前 opt-box 结构未包裹）
+  // 「演示口径」/责任概览等说明：限 2 行 + 「▸ 展开/▴ 收起」按钮（后处理，note 为计算后动态渲染）
+  function plFoldNotes(scope) {
+    scope = scope || document;
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;   // 桩环境 guard（_vl_verify mock DOM 无此方法）
+    scope.querySelectorAll('.pl-note-fold').forEach(function (n) {
+      if (n.getAttribute('data-pl-foldbtn') === '1') return;
+      n.setAttribute('data-pl-foldbtn', '1');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pl-fold-btn';
+      btn.textContent = '▸ 展开';
+      n.parentNode.insertBefore(btn, n.nextSibling);
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = n.classList.toggle('open');
+        btn.textContent = open ? '▴ 收起' : '▸ 展开';
+      });
+    });
+  }
+  // 点击说明文字本体也可展开/收起（与按钮一致）
+  document.addEventListener('click', function (e) {
+    var n = e.target && e.target.closest ? e.target.closest('.pl-note-fold') : null;
+    if (!n) return;
+    n.classList.toggle('open');
+    var btn = n.nextElementSibling;
+    if (btn && btn.classList && btn.classList.contains('pl-fold-btn')) {
+      btn.textContent = n.classList.contains('open') ? '▴ 收起' : '▸ 展开';
+    }
+  });
   applyType();
   // 绑定 4 张年金卡片的 opt select 联动 + pivot 数字同步（applyType→applyBeneDefaults 内已调用一次初始化）
   if (typeof plBindOptSelects === 'function') plBindOptSelects();
@@ -1720,7 +1783,8 @@ document.addEventListener('DOMContentLoaded', function () {
       ageNote = '<div class="note rule" style="margin-bottom:10px"><b>投保年龄提示</b>：当前投保年龄 <b>' +
         cfg.x + ' 岁</b>不在该产品投保规定区间（' + ageMin + '–' + ageMax + ' 周岁）内；下列结果按页面参数照常测算，仅供内部测算参考。</div>';
     }
-    out.innerHTML = ageNote + (isCI ? renderCI(res, cfg) : (isEndow ? (isE3 ? renderPlainEndow(res, cfg) : renderEndow(res, cfg)) : (isImm ? renderImmediate(res, cfg) : renderAnnuity(res, cfg))));
+    out.innerHTML = ageNote + (isCI ? renderCI(res, cfg, R.type) : (isEndow ? (isE3 ? renderPlainEndow(res, cfg, R.type) : renderEndow(res, cfg, R.type)) : (isImm ? renderImmediate(res, cfg, R.type) : renderAnnuity(res, cfg, R.type))));
+    plFoldNotes(out);   // 「演示口径」/责任概览说明：限 2 行 + 展开按钮（后处理）
     // 保存最近一次计算结果，供「产品利益演示」节复用
     window.__plLast = { res: res, cfg: cfg, type: R.type };
     // 快照写入本地缓存：供「产品开发需求及评估报告」「产品上线和上市」两页下篇自动联动
@@ -1804,7 +1868,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function plExpSnapTable(R) {
     var h = R.h, slots = Math.min(h, 6), s, html = '';
-    html += '<table><tr><th class="l">档位（单位 %）</th>';
+    html += '<table><tr><th class="l">费用率（%）</th>';
     for (s = 1; s <= slots; s++) html += '<th>' + ((s === 6 && h >= 6) ? '第6年及以后' : '第' + s + '年') + '</th>';
     html += '</tr><tr><td class="l">定价费用率 e<sub>t</sub></td>';
     for (s = 1; s <= slots; s++) html += '<td>' + ((R.eP[s] || 0) * 100).toFixed(2) + '</td>';
@@ -1935,8 +1999,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     h += '</tbody></table>';
 
-    h += '<h3>④ 预定附加费用率（单位 %）</h3>' + plExpSnapTable(base) +
-      '<div class="sub" style="font-size:12.5px;color:#6a6156;margin-top:6px;line-height:1.8">单位 <b>%</b>。上表为页面当前费用率网格（按交费期间 h = ' + base.h + ' 展开' +
+    h += '<h3>④ 预定附加费用率</h3>' + plExpSnapTable(base) +
+      '<div class="sub" style="font-size:12.5px;color:#6a6156;margin-top:6px;line-height:1.8">上表为页面当前费用率网格（按交费期间 h = ' + base.h + ' 展开' +
       ((selHMode.value === 'age') ? '；「交至 N 周岁」模式下 h 随投保年龄变化，逐点费用率按各点 h 重算，此处列示页面当前投保年龄对应的档位' : '') +
       '），可直接回到定价实验室修改后重新连续计算。</div>';
 
@@ -2023,7 +2087,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!window.__plLast) return;
     var res = window.__plLast.res, cfg = window.__plLast.cfg, type = window.__plLast.type;
     var isCI = plIsCI(type), isEndow = plIsEndow(type), isE3 = plIsE3(type), isImm = (plIsImm(type));
-    document.getElementById('pl_result').innerHTML = isCI ? renderCI(res, cfg) : (isEndow ? (isE3 ? renderPlainEndow(res, cfg) : renderEndow(res, cfg)) : (isImm ? renderImmediate(res, cfg) : renderAnnuity(res, cfg)));
+    var plResEl = document.getElementById('pl_result');
+    plResEl.innerHTML = isCI ? renderCI(res, cfg, type) : (isEndow ? (isE3 ? renderPlainEndow(res, cfg, type) : renderEndow(res, cfg, type)) : (isImm ? renderImmediate(res, cfg, type) : renderAnnuity(res, cfg, type)));
+    plFoldNotes(plResEl);   // 切换完整展开/抽样后，重新注入折叠按钮
   });
 
   // 现金价值计算基础（法定口径）说明文本
@@ -2046,9 +2112,24 @@ document.addEventListener('DOMContentLoaded', function () {
     var v = SA / GP * 10000;
     return Math.round(v * 1e4) / 1e4;
   }
+  // 结果摘要条：一句话结论 + 关键数字（投保画像 + 年交/趸交保费 + 对应基本保额 + 总保费）
+  function plSummaryBar(res, cfg) {
+    var g = (cfg.gender === 'f') ? '女' : '男';
+    var isSingle = (cfg.h <= 1);
+    var premLabel = isSingle ? '趸交保费' : '年交保费';
+    var pmTxt = isSingle ? '趸交' : (cfg.h + ' 年交');
+    return '<div class="pl-summary">' +
+      '<span class="pl-summary-tag">结果摘要</span>' +
+      '<span class="pl-summary-item">' + g + ' · <b>' + cfg.x + '</b> 岁 · <b>' + pmTxt + '</b></span>' +
+      '<span class="pl-summary-sep">｜</span>' +
+      '<span class="pl-summary-item">' + premLabel + ' <b class="pl-summary-num">¥ ' + plNum(res.GP) + '</b></span>' +
+      '<span class="pl-summary-item">对应基本保额 <b class="pl-summary-num">¥ ' + plNum(cfg.SA, 0) + '</b></span>' +
+      '<span class="pl-summary-item">总保费 <b class="pl-summary-num">¥ ' + plNum(res.GP * cfg.h) + '</b></span>' +
+      '</div>';
+  }
 
   // ---- 年金版结果渲染（养老年金 / 即期年金共用明细表；触发年取自 res，不再回读 cfg 旧字段）----
-  function renderAnnuityTable(res, cfg) {
+  function renderAnnuityTable(res, cfg, type) {
     var html = '<div class="pl-tbl-wrap"><table class="pl-table"><thead><tr>' +
       '<th colspan="5">基础因子（定价基础 2.0%）</th><th colspan="4">年度给付</th><th colspan="7">现金价值</th><th colspan="3">法定准备金（FPT）</th></tr><tr>' +
       '<th>保单年度 t</th><th>年末年龄</th><th>q<sub>x+t−1</sub>‰</th><th>D<sub>x+t</sub></th><th>C<sub>x+t−1</sub></th>' +
@@ -2059,9 +2140,10 @@ document.addEventListener('DOMContentLoaded', function () {
     html += '<div class="pl-row-meta">逐保单年度明细 · ' + (plResFull() ? '完整展开' : '抽样关键年度') + '（共 ' + res.T + ' 年，本次显示 ' + rowsShown.length + ' 行）</div>';
     // 高亮锚点：关爱金触发年 / 年金起始年 / 分段切换年（opt1 第 count+1 笔）/ 满期年
     var segSw = (res.annOn && (res.annOpt === 'opt1' || res.annOpt === 'opt3')) ? res.annStart + res.annCnt : -1;
+    var payback = plPaybackYear(res, cfg, type);   // 回本年度（关键年度高亮用）
     for (var i = 0; i < rowsShown.length; i++) {
       var w = rowsShown[i];
-      var hl = (res.careOn && w.t === res.careYear) || (res.annOn && (w.t === res.annStart || w.t === segSw)) || w.t === res.T;
+      var hl = (res.careOn && w.t === res.careYear) || (res.annOn && (w.t === res.annStart || w.t === segSw)) || w.t === res.T || w.t === payback;
       html += '<tr' + (hl ? ' class="pl-hl"' : '') + '><td>' + w.t + '</td><td>' + w.age + '</td><td>' + (w.qx * 1000).toFixed(4) + '</td><td>' + w.D.toFixed(8) + '</td><td>' + w.C.toFixed(8) + '</td>' +
         '<td class="pl-m">' + plNum(w.cumPrem) + '</td><td class="pl-m">' + plNum(w.DB) + '</td><td class="pl-m">' + plNum(w.SB) + '</td><td class="pl-m">' + (w.mat ? plNum(w.mat) : '—') + '</td>' +
         '<td>' + w.r.toFixed(4) + '</td><td>' + plNum(w.PVR1) + '</td><td class="pl-m">' + plNum(w.CV1) + '</td><td>' + plNum(w.PVR2) + '</td><td class="pl-m">' + plNum(w.CV2) + '</td>' +
@@ -2075,34 +2157,34 @@ document.addEventListener('DOMContentLoaded', function () {
   // 年金公共 KPI 四卡 + 收敛行
   function renderAnnuityHub(res, cfg) {
     var premMode = plPremMode(cfg.h);
-    var html = '<div class="calc-hub calc-hub-4">' +
-      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big">¥ ' + plNum(res.GP) + '</div>' +
+    var html = plSummaryBar(res, cfg) + '<div class="calc-hub calc-hub-4">' +
+      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big pl-big-main">¥ ' + plNum(res.GP) + '</div>' +
       '<div class="sub">每 ' + plNum(cfg.SA, 0) + ' 元基本保额 · ' + premMode + ' · 共交 ¥ ' + plNum(res.GP * cfg.h) + '</div></div>' +
-      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
+      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big pl-big-main">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
       '<div class="sub">公式 = BSA / GP × 10,000 = ' + plNum(cfg.SA, 0) + ' / ' + plNumFull(res.GP) + ' × 10,000</div></div>' +
-      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big" style="font-size:20px">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
+      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
       '<div class="sub">均衡净保费 / 首年净保费 / 续年净保费（定价基础）</div></div>' +
-      '<div class="calc-card"><h3>现价基础毛保费 GP′</h3><div class="pl-big" style="font-size:20px">初期(' + (cfg.iCV1 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp1) + ' ｜ 终极(' + (cfg.iCV2 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp2) + '</div>' +
+      '<div class="calc-card"><h3>现价基础毛保费 GP′</h3><div class="pl-big">初期(' + (cfg.iCV1 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp1) + ' ｜ 终极(' + (cfg.iCV2 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp2) + '</div>' +
       '<div class="sub">CV = r(t)×max(PVR,0) 即<b>保单年度末保单最低现金价值</b>口径</div></div></div>';
     // 分红型（即期年金，分红型）：红利利益演示两卡（口径同两全（分红型）：利差红 + 累计生息）
     if (res.divSum) {
       var iDivAccA = (res.divSum.iDivAcc * 100).toFixed(2);
       html += '<div class="calc-hub">' +
-        '<div class="calc-card"><h3>红利利益演示（利差红）</h3><div class="pl-big" style="font-size:20px">首年红利 ¥ ' + plNum(res.divSum.firstDiv) + ' → 满期当年 ¥ ' + plNum(res.divSum.lastDiv) + '</div>' +
+        '<div class="calc-card"><h3>红利利益演示（利差红）</h3><div class="pl-big">首年红利 ¥ ' + plNum(res.divSum.firstDiv) + ' → 满期当年 ¥ ' + plNum(res.divSum.lastDiv) + '</div>' +
         '<div class="sub">演示利率 ' + (res.divSum.iStar * 100).toFixed(2) + '% − 评估利率 ' + (res.iEval * 100).toFixed(2) + '% = 利差 ' + (res.divSum.dI * 100).toFixed(2) + '%，可分配比例 ' + (res.divSum.b * 100).toFixed(0) + '%</div></div>' +
-        '<div class="calc-card"><h3>累计现金红利（累计生息）</h3><div class="pl-big" style="font-size:20px">满期当年 ¥ ' + plNum(res.divSum.cumCashDiv) + '</div>' +
+        '<div class="calc-card"><h3>累计现金红利（累计生息）</h3><div class="pl-big">满期当年 ¥ ' + plNum(res.divSum.cumCashDiv) + '</div>' +
         '<div class="sub">按 ' + iDivAccA + '% 累计生息（演示口径，红利不保证）</div></div></div>';
     }
     html += '<div class="pl-conv">迭代收敛：' + res.iter + ' 轮（残差 ' + res.resid.toExponential(1) + '）· 给付现值 ¥ ' + plNum(res.benPV) + ' = 净保费现值 ¥ ' + plNum(res.denP * res.GP) + ' · 保险年度 ' + res.T + ' 年（' + cfg.x + '→' + (cfg.termAge || 105) + '岁）</div>';
     return html;
   }
 
-  function renderAnnuity(res, cfg) {
-    return renderAnnuityHub(res, cfg) + renderAnnuityTable(res, cfg);
+  function renderAnnuity(res, cfg, type) {
+    return renderAnnuityHub(res, cfg) + renderAnnuityTable(res, cfg, type);
   }
 
   // ---- 即期年金版结果渲染：KPI 四卡 + 责任结构概览 + 公共明细表 ----
-  function renderImmediate(res, cfg) {
+  function renderImmediate(res, cfg, type) {
     var html = renderAnnuityHub(res, cfg);
     // 责任结构概览（按 opt 展示差异化文案；数字与定价引擎同源）
     var careC = cfg.care || {}, annC = cfg.ann || {}, dthC = cfg.death || {};
@@ -2133,38 +2215,38 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (res.deathOpt === 'opt3') deathTxt = 'max(累计已交保费 − 累计已领取生存年金和关爱金, 0)（首年 <b>¥ ' + plNum(res.deathFirstAmt) + '</b>）；<b>不与现金价值取大</b>，领得越久身故金越低，可递减至 0';
     else deathTxt = 'max(累计已交保费, 现金价值 CV 年中)（首年 <b>¥ ' + plNum(res.deathFirstAmt) + '</b>）';
     html += '<div class="calc-hub" style="margin-top:14px">' +
-      '<div class="calc-card"><h3>关爱保险金</h3><div style="font-size:13.5px;line-height:1.9">' + careTxt + '</div></div>' +
-      '<div class="calc-card"><h3>生存年金</h3><div style="font-size:13.5px;line-height:1.9">' + annTxt + '</div></div>' +
-      '<div class="calc-card"><h3>满期保险金</h3><div style="font-size:13.5px;line-height:1.9">' + matTxt + '</div></div>' +
-      '<div class="calc-card"><h3>身故保险金</h3><div style="font-size:13.5px;line-height:1.9">' + deathTxt + '</div></div></div>';
-    html += renderAnnuityTable(res, cfg);
+      '<div class="calc-card"><h3>关爱保险金</h3><div class="pl-note-fold" style="font-size:13.5px;line-height:1.9">' + careTxt + '</div></div>' +
+      '<div class="calc-card"><h3>生存年金</h3><div class="pl-note-fold" style="font-size:13.5px;line-height:1.9">' + annTxt + '</div></div>' +
+      '<div class="calc-card"><h3>满期保险金</h3><div class="pl-note-fold" style="font-size:13.5px;line-height:1.9">' + matTxt + '</div></div>' +
+      '<div class="calc-card"><h3>身故保险金</h3><div class="pl-note-fold" style="font-size:13.5px;line-height:1.9">' + deathTxt + '</div></div></div>';
+    html += renderAnnuityTable(res, cfg, type);
     return html;
   }
 
   // ---- 两全（分红型）结果渲染 ----
-  function renderEndow(res, cfg) {
+  function renderEndow(res, cfg, type) {
     var sgl = !!res.single;                       // 中短期两全：现价单口径、无180日规则
     var dbName = sgl ? '身故保险金' : '身故或全残金';
     var premMode = plPremMode(cfg.h);
-    var html = '<div class="calc-hub calc-hub-4">' +
-      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big">¥ ' + plNum(res.GP) + '</div>' +
+    var html = plSummaryBar(res, cfg) + '<div class="calc-hub calc-hub-4">' +
+      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big pl-big-main">¥ ' + plNum(res.GP) + '</div>' +
       '<div class="sub">每 ' + plNum(cfg.SA, 0) + ' 元基本保额 · ' + premMode + ' · 共交 ¥ ' + plNum(res.GP * cfg.h) + '</div></div>' +
-      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
+      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big pl-big-main">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
       '<div class="sub">公式 = BSA / GP × 10,000 = ' + plNum(cfg.SA, 0) + ' / ' + plNumFull(res.GP) + ' × 10,000</div></div>' +
-      '<div class="calc-card"><h3>净保费（修正法）</h3><div class="pl-big" style="font-size:20px">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
+      '<div class="calc-card"><h3>净保费（修正法）</h3><div class="pl-big">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
       '<div class="sub">α = Max(DB₁·C/D, P<sup>NL</sup>−3.5%×DB₁)（评估基础 ' + (res.iEval * 100).toFixed(2) + '%）</div></div>' +
-      '<div class="calc-card"><h3>现价基础毛保费 GP′</h3><div class="pl-big" style="font-size:20px">' + (sgl
+      '<div class="calc-card"><h3>现价基础毛保费 GP′</h3><div class="pl-big">' + (sgl
         ? '单口径(' + (cfg.iCV1 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp1)
         : '初期(' + (cfg.iCV1 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp1) + ' ｜ 终极(' + (cfg.iCV2 * 100).toFixed(2) + '%) ¥ ' + plNum(res.GPp2)) + '</div>' +
       '<div class="sub">' + cvBasisText(res, true) + '；GP′ 分母用 e′ 费用率，现价净保费 = GP′×(1−e<sub>t</sub>)（报告F040/F042）。CV = r(t)×max(PVR,0) 即<b>保单年度末保单最低现金价值</b>口径</div></div></div>';
     if (res.divSum) {
       var iDivAccPct = (res.divSum.iDivAcc * 100).toFixed(2);
       html += '<div class="calc-hub">' +
-        '<div class="calc-card"><h3>红利利益演示（利差红）</h3><div class="pl-big" style="font-size:20px">首年红利 ¥ ' + plNum(res.divSum.firstDiv) + ' → 满期当年 ¥ ' + plNum(res.divSum.lastDiv) + '</div>' +
+        '<div class="calc-card"><h3>红利利益演示（利差红）</h3><div class="pl-big">首年红利 ¥ ' + plNum(res.divSum.firstDiv) + ' → 满期当年 ¥ ' + plNum(res.divSum.lastDiv) + '</div>' +
         '<div class="sub">演示利率 ' + (res.divSum.iStar * 100).toFixed(2) + '% − 评估利率 ' + (res.iEval * 100).toFixed(2) + '% = 利差 ' + (res.divSum.dI * 100).toFixed(2) + '%，可分配比例 ' + (res.divSum.b * 100).toFixed(0) + '%</div></div>' +
-        '<div class="calc-card"><h3>累计现金红利（累计生息）</h3><div class="pl-big" style="font-size:20px">满期当年 ¥ ' + plNum(res.divSum.cumCashDiv) + '</div>' +
+        '<div class="calc-card"><h3>累计现金红利（累计生息）</h3><div class="pl-big">满期当年 ¥ ' + plNum(res.divSum.cumCashDiv) + '</div>' +
         '<div class="sub">累计生息利率 = 定价利率 ' + iDivAccPct + '%（现金红利当年不领取，按 ' + iDivAccPct + '% 累计生息）</div></div>' +
-        '<div class="calc-card"><h3>演示口径</h3><div style="font-size:14px;line-height:1.9">保证利益：满期金+' + dbName + '（不依赖红利）<br>红利利益：现金红利（利差损益演示，非保证；按 ' + iDivAccPct + '% 累计生息）</div>' +
+        '<div class="calc-card"><h3>演示口径</h3><div class="pl-note-fold" style="font-size:14px;line-height:1.9">保证利益：满期金+' + dbName + '（不依赖红利）<br>红利利益：现金红利（利差损益演示，非保证；按 ' + iDivAccPct + '% 累计生息）</div>' +
         '<div class="sub">报告§4.1：红利只来源于利差损益，两档演示利率 3.50% / 1.75%</div></div></div>';
     }
     html += '<div class="pl-conv">迭代收敛：' + res.iter + ' 轮（残差 ' + res.resid.toExponential(1) + '）· 给付现值 ¥ ' + plNum(res.benPV) + ' = 净保费现值 ¥ ' + plNum(res.denP * res.GP) + ' · 保险年度 ' + res.T + ' 年（' + cfg.x + '→' + (cfg.x + res.T) + '岁）</div>';
@@ -2187,10 +2269,11 @@ document.addEventListener('DOMContentLoaded', function () {
       '<th>tV′ 修正</th><th>tV<sup>d</sup> 保费不足</th><th>tV 法定</th>' + divSubHead + '</tr></thead><tbody>';
     html += '<div class="pl-row-meta">逐保单年度明细 · ' + (plResFull() ? '完整展开' : '抽样关键年度') + '（共 ' + res.T + ' 年，本次显示 <span id="pl_res_count"></span> 行）</div>';
     var rowsShownE = plPickRows(res.rows, plResFull());
+    var payback = plPaybackYear(res, cfg, type);   // 回本年度（关键年度高亮用）
     if (typeof document !== 'undefined') { var counter = document.getElementById('pl_res_count'); if (counter) counter.textContent = rowsShownE.length; }
     for (var i = 0; i < rowsShownE.length; i++) {
       var w = rowsShownE[i];
-      var hl = w.t === 1 || w.t === res.T;
+      var hl = w.t === 1 || w.t === res.T || w.t === payback;
       var cvCells = sgl
         ? '<td>' + w.r.toFixed(4) + '</td><td>' + plNum(w.PVR1) + '</td><td class="pl-m pl-strong">' + plNum(w.CV) + '</td><td class="pl-m">' + plNum(w.CVmid) + '</td>'
         : '<td>' + w.r.toFixed(4) + '</td><td>' + plNum(w.PVR1) + '</td><td class="pl-m">' + plNum(w.CV1) + '</td><td>' + plNum(w.PVR2) + '</td><td class="pl-m">' + plNum(w.CV2) + '</td>' +
@@ -2211,16 +2294,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ---- 两全（普通型）结果渲染 ----
   // 适配 plSolvePlainEndow 返回字段：GP / GPcv / P_NL / alpha / beta / R / rows(PVR/CV/…)
-  function renderPlainEndow(res, cfg) {
+  function renderPlainEndow(res, cfg, type) {
     var premMode = plPremMode(cfg.h);
-    var html = '<div class="calc-hub calc-hub-4">' +
-      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big">¥ ' + plNum(res.GP) + '</div>' +
+    var html = plSummaryBar(res, cfg) + '<div class="calc-hub calc-hub-4">' +
+      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big pl-big-main">¥ ' + plNum(res.GP) + '</div>' +
       '<div class="sub">每 ' + plNum(cfg.SA, 0) + ' 元基本保额 · ' + premMode + ' · 共交 ¥ ' + plNum(res.GP * cfg.h) + '</div></div>' +
-      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
+      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big pl-big-main">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
       '<div class="sub">公式 = BSA / GP × 10,000 = ' + plNum(cfg.SA, 0) + ' / ' + plNumFull(res.GP) + ' × 10,000</div></div>' +
-      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big" style="font-size:20px">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + (cfg.h > 1 ? ' ｜ β ' + plNum(res.beta) : '') + '</div>' +
+      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + (cfg.h > 1 ? ' ｜ β ' + plNum(res.beta) : '') + '</div>' +
       '<div class="sub">α = DB₁·C<sup>E</sup><sub>x</sub>/D<sup>E</sup><sub>x</sub>（首年自然净保费，评估基础 ' + (res.iEval * 100).toFixed(2) + '%，发生率×100%）</div></div>' +
-      '<div class="calc-card"><h3>现价基础毛保费 GP<sup>CV</sup></h3><div class="pl-big" style="font-size:20px">¥ ' + plNum(res.GPcv) + '（' + (res.iCV * 100).toFixed(2) + '%）</div>' +
+      '<div class="calc-card"><h3>现价基础毛保费 GP<sup>CV</sup></h3><div class="pl-big">¥ ' + plNum(res.GPcv) + '（' + (res.iCV * 100).toFixed(2) + '%）</div>' +
       '<div class="sub">单口径 = 预定利率 + 2%（银保监办发〔2020〕7号第九条，传统型）；现价净保费 = GP<sup>CV</sup>×(1−e′<sub>t</sub>)。CV = r(t)×max(PVR,0) 即<b>保单年度末保单最低现金价值</b>口径</div></div></div>';
     html += '<div class="pl-conv">迭代收敛：' + res.iter + ' 轮（残差 ' + res.resid.toExponential(1) + '）· 给付现值 ¥ ' + plNum(res.benPV) + ' = 毛保费现值 ¥ ' + plNum(res.denP * res.GP) + ' · 保险期间 ' + res.T + ' 年（' + cfg.x + '→' + (cfg.x + res.T) + '岁）</div>';
 
@@ -2231,10 +2314,11 @@ document.addEventListener('DOMContentLoaded', function () {
       '<th>r<sub>t</sub></th><th>D<sub>x+t</sub><sup>CV</sup></th><th>C<sup>CV</sup><sub>x+t−1</sub></th><th>净保费 NP<sub>t</sub><sup>CV</sup></th><th>PVR<sub>t</sub></th><th>CV 年末</th><th>CV 年中</th>' +
       '<th>D<sub>x+t</sub><sup>E</sup></th><th>tV′ 修正</th><th>tV<sup>d</sup> 保费不足</th><th>tV 法定</th></tr></thead><tbody>';
     var rowsShownE3 = plPickRows(res.rows, plResFull());
+    var payback = plPaybackYear(res, cfg, type);   // 回本年度（关键年度高亮用）
     html += '<div class="pl-row-meta">逐保单年度明细 · ' + (plResFull() ? '完整展开' : '抽样关键年度') + '（共 ' + res.T + ' 年，本次显示 ' + rowsShownE3.length + ' 行）</div>';
     for (var i = 0; i < rowsShownE3.length; i++) {
       var w = rowsShownE3[i];
-      var hl = w.t === 1 || w.t === res.T;
+      var hl = w.t === 1 || w.t === res.T || w.t === payback;
       html += '<tr' + (hl ? ' class="pl-hl"' : '') + '><td>' + w.t + '</td><td>' + w.age + '</td>' +
         '<td>' + (w.q * 1000).toFixed(4) + '</td><td>' + (w.qe * 1000).toFixed(4) + '</td><td>' + (w.R === 1 ? '—' : (w.R * 100).toFixed(0) + '%') + '</td>' +
         '<td class="pl-m">' + plNum(res.GP * Math.min(w.t, cfg.h)) + '</td><td class="pl-m">' + plNum(w.DB) + '</td><td class="pl-m">' + (w.mat ? plNum(w.mat) : '—') + '</td>' +
@@ -2281,7 +2365,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     html += '</tbody></table></div>';
     html += '<div class="pl-row-meta">利益演示 · ' + (plBenFull() ? '完整展开' : '抽样关键年度') + '（共 ' + res.T + ' 年，本次显示 ' + rows.length + ' 行）</div>';
-    html += '<div class="note rule" style="margin-top:10px">' +
+    html += '<div class="note rule pl-note-fold" style="margin-top:10px">' +
       '<b>演示说明</b>：本表与产品说明书【利益演示】口径一致——退保金为保单年度末现金价值；重大疾病保险金与身故保险金为<b>当年度发生保险事故时的给付金额</b>（发生即给付、合同终止），两者不可兼得（同一事故同时符合时仅承担重大疾病保险金）。' +
       '条款另约定<b>因意外伤害事故导致重大疾病按基本保险金额 150%</b> 给付，本表演示按非意外情形（100%）列示。' +
       '<br>本产品<b>无满期保险金</b>：保险期间届满合同终止，故末年现金价值为 0（与现价表一致）。数值为演示值，实际以保险合同为准。</div>';
@@ -2289,16 +2373,16 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---- 疾病保险（重大疾病保险）结果渲染 ----
-  function renderCI(res, cfg) {
+  function renderCI(res, cfg, type) {
     var premMode = plPremMode(cfg.h);
-    var html = '<div class="calc-hub calc-hub-4">' +
-      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big">¥ ' + plNum(res.GP) + '</div>' +
+    var html = plSummaryBar(res, cfg) + '<div class="calc-hub calc-hub-4">' +
+      '<div class="calc-card"><h3>毛保费GP</h3><div class="pl-big pl-big-main">¥ ' + plNum(res.GP) + '</div>' +
       '<div class="sub">每 ' + plNum(cfg.SA, 0) + ' 元基本保额 · ' + premMode + ' · 共交 ¥ ' + plNum(res.GP * cfg.h) + '</div></div>' +
-      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
+      '<div class="calc-card"><h3>每 10,000 元保费对应基本保额</h3><div class="pl-big pl-big-main">' + plPer10000Prem(cfg.SA, res.GP).toFixed(4) + ' 元</div>' +
       '<div class="sub">公式 = BSA / GP × 10,000 = ' + plNum(cfg.SA, 0) + ' / ' + plNumFull(res.GP) + ' × 10,000</div></div>' +
-      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big" style="font-size:20px">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
+      '<div class="calc-card"><h3>净保费（FPT）</h3><div class="pl-big">P<sup>NL</sup> ' + plNum(res.P_NL) + ' ｜ α ' + plNum(res.alpha) + ' ｜ β ' + plNum(res.beta) + '</div>' +
       '<div class="sub">α = (DD₁·C<sup>DD</sup><sub>x</sub> + DB₁·C<sub>x</sub>)/D<sub>x</sub>（首年自然净保费，评估基础 ' + (res.iEval * 100).toFixed(2) + '%）</div></div>' +
-      '<div class="calc-card"><h3>现价基础毛保费 GP<sup>CV</sup></h3><div class="pl-big" style="font-size:20px">¥ ' + plNum(res.GPcv) + '（' + ((cfg.iCV || 0.04) * 100).toFixed(2) + '%）</div>' +
+      '<div class="calc-card"><h3>现价基础毛保费 GP<sup>CV</sup></h3><div class="pl-big">¥ ' + plNum(res.GPcv) + '（' + ((cfg.iCV || 0.04) * 100).toFixed(2) + '%）</div>' +
       '<div class="sub">净保费法，现价基础利率 = 预定利率 + 2%（7号文）；现价净保费 = GP<sup>CV</sup>×(1−e′<sub>t</sub>)</div></div></div>';
     html += '<div class="pl-conv">双减因模型（重疾 q<sup>DD</sup> = CI4(2020)×' + (cfg.ciFactor * 100).toFixed(0) + '% ＋ 身故 q = ' + cfg.table.toUpperCase() + '(' + ((cfg.tblVer === '2010') ? '2010' : '2025') + ')×' + (cfg.factor * 100).toFixed(0) + '% ；因重疾身故占比 k = K2×' + (cfg.kFactor * 100).toFixed(0) + '%）· 给付现值 ¥ ' + plNum(res.benPV) + ' = 净保费现值 ¥ ' + plNum(res.denP * res.GP) + ' · 保险期间 ' + res.T + ' 年（' + cfg.x + '→' + cfg.termAge + '岁）</div>';
 
@@ -2337,13 +2421,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ================ 产品利益演示（统一节） ================
   // 不再调用任何引擎，仅从 plResult 既有数据组装"产品说明书【利益演示】"口径的表格
-  // 抽样：默认每 5 年一行 + 第 1 年 + 满期前 1 年 + 满期当年；勾选"完整展开"则每保单年度一行
-  // 共用锚点工具：第 1 年 + 每 5 年 + 满期当年（边界首尾去重）
+  // 抽样：默认第 1–5 年连续 + 每 5 年一行 + 满期当年；勾选"完整展开"则每保单年度一行
+  // 共用锚点工具：第 1–5 年 + 每 5 年 + 满期当年（边界首尾去重）
   function plRowAnchors(T, full, step) {
     step = step || 5;
     var a = [];
     if (full) { for (var i = 1; i <= T; i++) a.push(i); }
-    else { a.push(1); for (var i = step; i <= T; i += step) a.push(i); if (a[a.length - 1] < T) a.push(T); }
+    else {
+      var set = {};
+      for (var i = 1; i <= Math.min(5, T); i++) set[i] = 1;   // 第 1–5 年连续
+      for (var j = step; j <= T; j += step) set[j] = 1;        // 每 step 年（5、10、15…）
+      set[T] = 1;                                               // 满期当年
+      for (var k = 1; k <= T; k++) if (set[k]) a.push(k);
+    }
     return a;
   }
   // 完整行 vs 抽样行（用于定价结果/利益演示的明细表）
@@ -2420,6 +2510,16 @@ document.addEventListener('DOMContentLoaded', function () {
       sl: (GP > 0 && W > 0) ? (inSum - cum) / (GP * W) : null,   // 分子取净收益（Σ收入 − 累计已交）
       irr: vlIrr(fl)
     };
+  }
+  // 回本年度：累计到手（已领生存给付+各年红利+年末退出金）首次 ≥ 累计已交保费，即总收益率首次 ≥ 0（口径同 vlDerived）
+  function plPaybackYear(res, cfg, type) {
+    if (plIsCI(type)) return null;
+    var divOn = !!(cfg.div && cfg.div.on && res.divRows);
+    for (var t = 1; t <= res.T; t++) {
+      var mm = plRetRow(res, cfg, type, t, divOn);
+      if (mm.ret !== null && mm.ret >= 0) return t;
+    }
+    return null;
   }
   function plBenDemoRows(res, cfg, type) {
     var T = res.T, h = cfg.h, GP = res.GP;
@@ -2516,7 +2616,7 @@ document.addEventListener('DOMContentLoaded', function () {
         : res.deathOpt === 'opt3'
         ? '身故金 = max(累计已交保费 − 累计已领取生存年金和关爱金, 0)（第 t 保单年度内身故时，累计已领取按第 0～t−1 个保单周年日已给付金额合计；不与现金价值取大）'
         : '身故金按 max(累计已交保费, 身故时现金价值) 给付（合同终止）');
-    html += '<div class="note rule" style="margin-top:10px"><b>演示口径</b>：' + careTxt + '；' + annTxt + '；' + matTxt + '；' + deathTxt + '。现金价值为保单年度末保单最低现金价值（CV = r×max(PVR,0)）。本演示表与「定价结果」节精算过程共用同一计算引擎、数值完全一致。' + PL_RET_NOTE + '</div>';
+    html += '<div class="note rule pl-note-fold" style="margin-top:10px"><b>演示口径</b>：' + careTxt + '；' + annTxt + '；' + matTxt + '；' + deathTxt + '。现金价值为保单年度末保单最低现金价值（CV = r×max(PVR,0)）。本演示表与「定价结果」节精算过程共用同一计算引擎、数值完全一致。' + PL_RET_NOTE + '</div>';
     return html;
   }
 
@@ -2562,7 +2662,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '</tr>';
     }
     h += '</tbody></table></div>';
-    h += '<div class="note rule" style="margin-top:10px"><b>演示口径</b>：' + dbName + ' = max(累计已交保费×R, 当年末现金价值)，R 按到达年龄分档（未满18周岁不乘系数、18–40周岁 160%、41–60周岁 140%、61周岁及以上 120%）；在计算系数时，到达年龄 = 投保年龄 + 保单年度 − 1' + (sgl ? '' : '，首年含 180 日规则') + '；满期金 = 基本保额×' + cfg.mat.pct + '%。' +
+    h += '<div class="note rule pl-note-fold" style="margin-top:10px"><b>演示口径</b>：' + dbName + ' = max(累计已交保费×R, 当年末现金价值)，R 按到达年龄分档（未满18周岁不乘系数、18–40周岁 160%、41–60周岁 140%、61周岁及以上 120%）；在计算系数时，到达年龄 = 投保年龄 + 保单年度 − 1' + (sgl ? '' : '，首年含 180 日规则') + '；满期金 = 基本保额×' + cfg.mat.pct + '%。' +
       (showDiv ? '<br><b>红利中档</b>：演示利率 3.50%、可分配比例 70%（保监发〔2015〕93号利差红）；当年红利 = 基本保单周年红利（按可分配比例分配利差损益）；累计现金红利按 ' + iDivAccPctE + '% 累计生息（演示口径，实际以合同条款为准；红利不保证）。' : '') + PL_RET_NOTE + '</div>';
     return h;
   }
@@ -2593,7 +2693,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '</tr>';
     }
     h += '</tbody></table></div>';
-    h += '<div class="note rule" style="margin-top:10px"><b>演示口径</b>：本表为产品说明书【利益演示】口径——满期金 = 基本保险金额、身故保险金 = max(累计已交保费×R, 当年末现金价值)，R 按到达年龄分档（未满18周岁不乘系数、18–40周岁 160%、41–60周岁 140%、61周岁及以上 120%）；在计算系数时，到达年龄 = 投保年龄 + 保单年度 − 1；现金价值为保单年度末保单最低现金价值（CV = r×max(PVR,0)，单口径 ' + (res.iCV * 100).toFixed(2) + '%）。本演示表与「定价结果」节精算过程共用同一计算引擎、数值完全一致。' + PL_RET_NOTE + '</div>';
+    h += '<div class="note rule pl-note-fold" style="margin-top:10px"><b>演示口径</b>：本表为产品说明书【利益演示】口径——满期金 = 基本保险金额、身故保险金 = max(累计已交保费×R, 当年末现金价值)，R 按到达年龄分档（未满18周岁不乘系数、18–40周岁 160%、41–60周岁 140%、61周岁及以上 120%）；在计算系数时，到达年龄 = 投保年龄 + 保单年度 − 1；现金价值为保单年度末保单最低现金价值（CV = r×max(PVR,0)，单口径 ' + (res.iCV * 100).toFixed(2) + '%）。本演示表与「定价结果」节精算过程共用同一计算引擎、数值完全一致。' + PL_RET_NOTE + '</div>';
     return h;
   }
 
@@ -2601,7 +2701,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function plRenderBenDemo() {
     var out = document.getElementById('pl_ben_out');
     if (!out) return;
-    if (!window.__plLast) { out.innerHTML = '<div class="note rule"><b>等待计算</b>：先在第三区块完成定价，点击「开始定价计算」后此处自动生成产品说明书口径的利益演示表。</div>'; return; }
+    if (!window.__plLast) { out.innerHTML = ''; return; }
     var res = window.__plLast.res, cfg = window.__plLast.cfg, type = window.__plLast.type;
     if (type === 'ci') {
       // 疾病保险：含意外伤害 150% 档条款责任说明（演示表按非意外情形 100% 列示）
@@ -2613,6 +2713,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       out.innerHTML = plRenderBenAnnuity(res, cfg, type);
     }
+    plFoldNotes(out);   // 利益演示区「演示口径」说明：限 2 行 + 展开按钮
   }
 
   // ================ 六、双视角透视：同一引擎、两种语言（页内 Tab + 单页导出） ================
@@ -3298,7 +3399,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.getElementById('pl_view_body');
     if (!body) return;
     if (!window.__plLast) {
-      body.innerHTML = '<div class="note rule"><b>等待计算</b>：先在第三区块完成定价，点击「开始定价计算」后，此处将按当前结果生成两个视角的透视页。</div>';
+      body.innerHTML = '';
       return;
     }
     var L = window.__plLast;
@@ -3390,9 +3491,9 @@ document.addEventListener('DOMContentLoaded', function () {
     plFormSync();
     window.__plLast = null;                 // 结果区回到「等待计算」，不自动重算
     var r = document.getElementById('pl_result');
-    if (r) r.innerHTML = '<div class="note rule"><b>等待计算</b>：完成上方三步配置后点击「开始定价计算」，将输出毛保费汇总与逐保单年度全部中间变量（换算函数、给付、现金价值、法定准备金）；分红型另含红利利益演算汇总。</div>';
+    if (r) r.innerHTML = '';
     var b = document.getElementById('pl_ben_out');
-    if (b) b.innerHTML = '<div class="note rule"><b>等待计算</b>：先在第三区块完成定价，点击「开始定价计算」后此处自动生成产品说明书口径的利益演示表。</div>';
+    if (b) b.innerHTML = '';
     try { if (typeof plRenderViews === 'function') plRenderViews(); } catch (e) { }
   }
   (function () {
