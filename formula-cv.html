@@ -6,33 +6,9 @@
 <title>现金价值公式 + 计算实战 · 西红精算</title>
 <meta name="description" content="最低现金价值系数：r = k% + t×(100%−k%)/min(20,n)；保监发〔2016〕76号附件。按险种系数 k 测算最低现金价值。">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -44,7 +20,7 @@
   <div class="src-cite">核心制度：<b>银保监办发〔2020〕7号《普通型人身保险精算规定》</b>第九条（保单年度末保单价值准备金的计算基础与利率）、第十条（保单年度末保单最低现金价值）；<b>保监发〔2015〕93号《分红保险精算规定》</b>第九条、第十条（分红型口径）。万能型见保监发〔2015〕19号《万能保险精算规定》。</div>
 
   <section>
-    <h2 class="section-title">一、公式与变量定义</h2>
+    <h2 class="section-title" id="sec-1">一、公式与变量定义</h2>
     <div class="formula-box">
       <div class="em">最低系数</div>　r = k% + t × (100% − k%) / min(20, n)　（当 t &lt; min(20, n) 时）<br>
       当 t ≥ min(20, n) 时，r = 100%。<br>
@@ -66,7 +42,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二、现金价值计算用利率（预定利率的选取）</h2>
+    <h2 class="section-title" id="sec-2">二、现金价值计算用利率（预定利率的选取）</h2>
     <div class="card" style="font-size:14.5px">
       <p style="margin-bottom:8px">MCV 的基数 PVR（保单年度末保单价值准备金）<b>不是按定价利率算的</b>，而是按法定加点后的利率算：</p>
       <table class="tbl" style="width:100%;border-collapse:collapse">
@@ -85,7 +61,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三、计算实战</h2>
+    <h2 class="section-title" id="sec-3">三、计算实战</h2>
     <div class="calc-card">
       <h3>最低现金价值演算器</h3>
       <div class="sub">选择险种设定 k，输入保单年度、缴费期间、单位准备金</div>
@@ -113,7 +89,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">四、深度说明</h2>
+    <h2 class="section-title" id="sec-4">四、深度说明</h2>
     <div class="card" style="font-size:14.5px">
       <ul style="padding-left:20px">
         <li><b>为什么设下限</b>：早期退保时公司已经发生获取费用（佣金、核保、系统），若允许过低现金价值，退保客户承担全部费用损失、留存客户被摊薄——76号文以法定系数强制保护。</li>
