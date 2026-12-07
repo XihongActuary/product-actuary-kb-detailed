@@ -48,33 +48,9 @@
   .g-switch button.active{background:var(--tomato);color:#fff}
   .legend-tip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--gold);background:rgba(184,134,11,.07);border:1px dashed rgba(184,134,11,.35);border-radius:16px;padding:3px 12px;margin-left:8px;font-weight:400}
 </style>
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html" class="active">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -85,7 +61,7 @@
   </div>
 
   <section>
-    <h2 class="section-title">三表总览</h2>
+    <h2 class="section-title" id="sec-1">三表总览</h2>
     <div class="card">
       <table class="tbl">
         <tr><th>表</th><th>发布/实施依据</th><th>覆盖责任</th><th>替代关系</th></tr>
@@ -113,7 +89,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">📈 三表图像化分析<span class="mark" style="font-size:15px">官方原表逐岁数据 · 图例点选自由对比</span></h2>
+    <h2 class="section-title" id="sec-2">📈 三表图像化分析<span class="mark" style="font-size:15px">官方原表逐岁数据 · 图例点选自由对比</span></h2>
 
     <div class="viz-tabs">
       <button class="viz-tab active" data-tab="tab-life">① 生命表2025<small>CL1 养老 / CL2 非养老一 / CL3 非养老二 / CL4 单一生命体</small></button>
@@ -338,7 +314,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">一 · 生命表2025：四类表怎么选</h2>
+    <h2 class="section-title" id="sec-3">一 · 生命表2025：四类表怎么选</h2>
     <div class="grid grid-2">
       <div class="reg-card">
         <div class="doc-no">四类表 <span class="badge b-red">核心</span></div>
@@ -364,7 +340,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二 · 重疾表2020：CI 系列 + K 系列 + MI</h2>
+    <h2 class="section-title" id="sec-4">二 · 重疾表2020：CI 系列 + K 系列 + MI</h2>
     <div class="card">
       <table class="tbl">
         <tr><th>系列</th><th>内容</th><th>用途</th></tr>
@@ -381,7 +357,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三 · 意外表2021：意外险定价的全国基准</h2>
+    <h2 class="section-title" id="sec-5">三 · 意外表2021：意外险定价的全国基准</h2>
     <div class="card">
       <ul style="padding-left:20px;font-size:14.5px">
         <li><b>表结构</b>：按性别 × 年龄的意外身故、意外伤残（分伤残等级）发生率——首次将意外险定价从「各公司自估」拉到行业统一基准。</li>
@@ -394,7 +370,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">四 · 按险种速查：9 类产品用哪张表</h2>
+    <h2 class="section-title" id="sec-6">四 · 按险种速查：9 类产品用哪张表</h2>
     <div class="card">
       <table class="tbl">
         <tr><th>险种</th><th>发生率基准</th><th>说明</th></tr>
@@ -414,7 +390,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">五 · 实操注意：发生率不是选完表就完事</h2>
+    <h2 class="section-title" id="sec-7">五 · 实操注意：发生率不是选完表就完事</h2>
     <div class="grid grid-2">
       <div class="reg-card">
         <div class="doc-no">加成与边际 <span class="badge b-amber">定价自由度</span></div>
