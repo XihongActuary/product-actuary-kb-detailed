@@ -6,33 +6,9 @@
 <title>准备金公式 + 计算实战 · 西红精算</title>
 <meta name="description" content="法定准备金未来法（修正均衡净保费制）：tV = 未来给付现值 − 修正净保费 × 修正净保费年金现值因子。评估利率取孰低。">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -44,7 +20,7 @@
   <div class="src-cite">核心制度：《保险法》及准备金评估规则；分红/万能等按对应精算规定（含修正均衡净保费制）；评估利率取定价利率与法定评估利率之孰低。</div>
 
   <section>
-    <h2 class="section-title">一、公式与变量定义</h2>
+    <h2 class="section-title" id="sec-1">一、公式与变量定义</h2>
     <div class="formula-box">
       <div class="em">未来法（修正均衡净保费制）</div><br>
       tV = <sub>t</sub>PV(未来给付) − <sub>t</sub>PV(修正净保费) × ä<sub>t</sub><sup>(m)</sup><br>
@@ -59,7 +35,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二、计算实战</h2>
+    <h2 class="section-title" id="sec-2">二、计算实战</h2>
     <div class="calc-card">
       <h3>准备金演算器（简化）</h3>
       <div class="sub">输入未来给付现值、修正净保费、修正净保费年金现值因子</div>
@@ -78,7 +54,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三、深度说明</h2>
+    <h2 class="section-title" id="sec-3">三、深度说明</h2>
     <div class="card" style="font-size:14.5px">
       <ul style="padding-left:20px">
         <li><b>准备金是偿付能力的底座</b>：责任准备金进入负债，与资产比较得到实际资本；覆盖率（演算器⑤）即以责任准备金为分母。</li>
