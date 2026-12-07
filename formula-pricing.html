@@ -6,33 +6,9 @@
 <title>定价公式 + 计算实战 · 西红精算</title>
 <meta name="description" content="保险定价：年净保费 = 给付现值 / 年金现值因子；毛保费 = 净保费 / (1 − 费用率)。净保费等价原则与报行合一费用口径拆解。">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -44,7 +20,7 @@
   <div class="src-cite">核心制度：净保费等价原则（法定准备金评估基础）；费用率口径见《一年期以上人身保险产品信息披露规则》及报行合一系列（银保监办发〔2023〕19号等）。</div>
 
   <section>
-    <h2 class="section-title">一、公式与变量定义</h2>
+    <h2 class="section-title" id="sec-1">一、公式与变量定义</h2>
     <div class="formula-box">
       <div class="em">年净保费</div>　P = A / ä<sub>n</sub><br>
       <div class="em">毛保费</div>　G = P / (1 − e)<br>
@@ -57,7 +33,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二、计算实战</h2>
+    <h2 class="section-title" id="sec-2">二、计算实战</h2>
     <div class="calc-card">
       <h3>定价演算器</h3>
       <div class="sub">输入给付现值、年金现值因子、费用率，算净保费与毛保费</div>
@@ -76,7 +52,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三、深度说明</h2>
+    <h2 class="section-title" id="sec-3">三、深度说明</h2>
     <div class="card" style="font-size:14.5px">
       <ul style="padding-left:20px">
         <li><b>利率约束优先于公式</b>：公式算得再漂亮，若定价利率突破监管上限即为不合规产品，须先降利率再重算。</li>
