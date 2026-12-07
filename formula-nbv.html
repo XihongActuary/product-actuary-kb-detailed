@@ -6,33 +6,9 @@
 <title>新业务价值 NBV 公式 + 计算实战 · 西红精算</title>
 <meta name="description" content="新业务价值 NBV 简化口径：首年保费 × (1 − 佣金率 − 维持费用率 − 赔付率 − 资本成本率) / (1 + 折现率)。用于产品价值快速排序。">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/sidenav.js" defer></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo"><img src="assets/img/xihong-hero.jpg" alt="西红精算"></div>
-      <div><span class="name">保险产品精算AI助手</span><span class="sub">西红精算 · 产品开发篇</span></div>
-    </div>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="navigator.html">导航仪</a>
-      <a href="regulations.html">制度库</a>
-      <a href="occurrence.html">发生率</a>
-      <a href="pricing-rate.html">预定利率</a>
-      <a href="baoxing.html">费用率</a>
-      <a href="pricing-lab.html">定价实验室</a>
-      <a href="dev-eval.html">产品开发需求及评估报告</a>
-      <a href="launch.html">产品上线和上市</a>
-      <a href="negative-list.html">负面清单</a>
-      <a href="cases.html">案例实战</a>
-      <a href="handbook.html">手册·问答</a>
-      <a href="family.html">客户问答</a>
-      <a href="about.html">关于</a>
-    </nav>
-  </div>
-</header>
 
 <div class="container">
 
@@ -44,7 +20,7 @@
   <div class="src-cite">口径说明：下方为<b>单年近似</b>口径，便于快速排序；严格 NBV 应折现各年自由盈余（VIF）+ 调整净资产收益，详见深度说明。</div>
 
   <section>
-    <h2 class="section-title">一、公式与变量定义</h2>
+    <h2 class="section-title" id="sec-1">一、公式与变量定义</h2>
     <div class="formula-box">
       <div class="em">简化口径</div><br>
       VNB = WP × (1 − c − m − q − k) / (1 + d)<br>
@@ -57,7 +33,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">二、计算实战</h2>
+    <h2 class="section-title" id="sec-2">二、计算实战</h2>
     <div class="calc-card">
       <h3>NBV 演算器（简化）</h3>
       <div class="sub">输入首年保费与四项成本率、折现率</div>
@@ -80,7 +56,7 @@
   </section>
 
   <section>
-    <h2 class="section-title">三、深度说明</h2>
+    <h2 class="section-title" id="sec-3">三、深度说明</h2>
     <div class="card" style="font-size:14.5px">
       <ul style="padding-left:20px">
         <li><b>简化 vs 严格</b>：单年近似忽略续期保费的长期价值与费用摊薄，会低估期缴保障型业务；严格 NBV 须建模各年自由盈余并折现（VIF）。本页用于产品间快速排序，不作为精算评估结论。</li>
